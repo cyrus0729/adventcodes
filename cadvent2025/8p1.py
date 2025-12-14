@@ -1,10 +1,9 @@
-import numpy as np
-from scipy.spatial import KDTree
-import networkx as nx
-
 import matplotlib.pyplot as plt
-
+import numpy as np
 import os
+import networkx as nx
+from scipy.spatial import KDTree
+
 txt = open(f"{os.getcwd()}/data.txt").readlines()
 
 data = np.array([list(map(int, line.split(','))) for line in txt])
@@ -13,49 +12,43 @@ tree = KDTree(data)
 
 G = nx.Graph()
 
-pears = {}
+edges = []
 
 for x in data:
-    distance, index = tree.query(x, k=2)
-    neighbor_index = index[1]
-    neighbor_distance = distance[1]
-    neighbor_tuple = tuple(data[neighbor_index])
-    node_tuple = tuple(x)
-    pears[node_tuple] = (neighbor_tuple, neighbor_distance)
+    x_tuple = tuple(x)
+    G.add_node(x_tuple)
 
-sorted_pears = dict(sorted(pears.items(), key=lambda item: item[1][1]))
 
-for k,x in sorted_pears.items():
-    print(k,x)
+for x in data:
+    x_tuple = tuple(x)
+    distances, indices = tree.query(x, k=len(data))
+    for dist, idx in zip(distances, indices):
+        y = tuple(data[idx])
+        if x_tuple != y:
+            G.add_edge(x_tuple, y, weight=dist)
+            edges.append((dist, x_tuple, y))
 
-for node, (neighbor_node, weight) in sorted_pears.items():
-    if not G.has_edge(node, neighbor_node):
-        print(f"connecting {tuple([int(x) for x in node])}, {tuple([int(x) for x in neighbor_node])} with distance {weight}")
-        G.add_edge(node, neighbor_node, weight=weight)
-        print(f"Total nodes: {G.number_of_nodes()}")
 
-        H = nx.Graph()
+edges_sorted = sorted(edges, key=lambda e: e[0])
 
-        for node in G.nodes():
-            # Convert each element of the tuple to a Python int
-            new_node = tuple(int(i) for i in node)
-            # Add node to new graph
-            H.add_node(new_node)
+edges_to_remove = edges_sorted[10:]  # All edges after the first 10
 
-        for u, v, data in G.edges(data=True):
-            new_u = tuple(int(i) for i in u)
-            new_v = tuple(int(i) for i in v)
-            H.add_edge(new_u, new_v, **data)
 
-        G = H
-        H = None
+for dist, u, v in edges_to_remove:
+    if G.has_edge(u, v):
+        G.remove_edge(u, v)
 
-        pos = nx.spring_layout(G, k=4)  # Adjust 'k' for spacing
+lens = []
 
-        nx.draw(G, pos=pos, with_labels=True, node_size=30, node_color='yellow', edge_color='gray')
+for i, c in enumerate(nx.connected_components(G)):
+    print(f"Island {i+1}: {c}")
+    lens.append(len(c))
 
-        plt.title("Graph with Islands Layout")
-        plt.show()
-    else:
-        print(f"skipping {tuple([int(x) for x in node])}, {tuple([int(x) for x in neighbor_node])}")
+print(np.prod(sorted(lens)[:3]))
 
+#
+# pos = nx.spring_layout(G, k=4)
+# nx.draw(G, pos=pos, with_labels=True, node_size=30, node_color='yellow', edge_color='gray')
+#
+# plt.title("Graph with Top 10 shortest edges")
+# plt.show()
