@@ -1,0 +1,1 @@
+txt = open("./I8.txt").read().split("\n")
