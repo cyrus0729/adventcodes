@@ -21,27 +21,19 @@ class solver:
     """
         let S be the seed, and let p be the 1-based position in the appended output
         also set m = p − 1 so positions start at 0 because i cant be bothered to count lmoa
-        iteration N appends N letters. Before iteration N, the number already appended is
-        T(N−1) = N(N−1)/2.
-        and the new iteration has a maximum of N(N+1)/2 aka Nth central polygonal number
-        therefore step N contains output position m exactly when
-        N(N−1)/2 ≤ m < N(N+1)/2
+        iteration N appends N letters. before iteration N, the number already appended is
+        T(N−1) = N(N−1)/2
         
-        therefore choose the smallest N for which N(N+1)/2 > m
-        
-        let j = m − T(N-1)
-        
-        the original slice starts at pos N−1 and has len N
-        because the slice is reversed, its j-th output character is in position N−1−j within the slice
-        so its position in the existing string is
-        q = (N−1) + (N−1−j) = 2N−2−j
-        
-        if q is inside the seed, 
-        that seed character is the answer
-        else, q points into the appended portion of the existing string whose positions start after the seed
-        turn q to a position in the appended output by 
-        m = q − length(seed)
-        then repeat until q is within the seed
+        for an appended index m, to find the iteration N we're in we have to find N such that
+        T(N) > m (lower bound), we can consider this the "big" index
+        j = m - T(N-1) is the "small" index where j is the index of the position in the iteration
+        and reversing the slice means that
+        q = (N-1)+(N-1-j)=2N-2-j
+        if q>len(S) that means we're still not there yet
+        repeat the calculation where q is the new position to be found
+        until q is within the seed
+        this will eventually lead to the seed because the slice must exist at any iteration
+        therefore the reference points to an already appended slice, moving backwards until reachign the seed
     """
 
     def character_at(self,n, seed)-> str:
