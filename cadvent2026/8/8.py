@@ -23,12 +23,13 @@ class solver:
         also set m = p − 1 so positions start at 0 because i cant be bothered to count lmoa
         iteration N appends N letters. Before iteration N, the number already appended is
         T(N−1) = N(N−1)/2.
+        and the new iteration has a maximum of N(N+1)/2 aka Nth central polygonal number
         therefore step N contains output position m exactly when
         N(N−1)/2 ≤ m < N(N+1)/2
         
         therefore choose the smallest N for which N(N+1)/2 > m
         
-        let j = m − N(N−1)/2
+        let j = m − T(N-1)
         
         the original slice starts at pos N−1 and has len N
         because the slice is reversed, its j-th output character is in position N−1−j within the slice
