@@ -15,48 +15,41 @@ class solver:
         self.S = len(self.seed)
         print(self.seed,self.start,self.len)
 
-    def interval(self,n):
+    def interval(self,n): # deprecated, just for reference
         return math.ceil((math.sqrt(8 * n + 1) - 1) / 2)
 
     """
         let S be the seed, and let p be the 1-based position in the appended output
         also set m = p − 1 so positions start at 0 because i cant be bothered to count lmoa
-        iteration N appends N letters. Before iteration N, the number already appended is
-        T(N−1) = N(N−1)/2.
-        therefore step N contains output position m exactly when
-        N(N−1)/2 ≤ m < N(N+1)/2
+        iteration N appends N letters. before iteration N, the number already appended is
+        T(N−1) = N(N−1)/2
         
-        therefore choose the smallest N for which N(N+1)/2 > m
-        
-        let j = m − N(N−1)/2
-        
-        the original slice starts at pos N−1 and has len N
-        because the slice is reversed, its j-th output character is in position N−1−j within the slice
-        so its position in the existing string is
-        q = (N−1) + (N−1−j) = 2N−2−j
-        
-        if q is inside the seed, 
-        that seed character is the answer
-        else, q points into the appended portion of the existing string whose positions start after the seed
-        turn q to a position in the appended output by 
-        m = q − length(seed)
-        then repeat until q is within the seed
+        for an appended index m, to find the iteration N we're in we have to find N such that
+        T(N) > m (lower bound), we can consider this the "big" index
+        j = m - T(N-1) is the "small" index where j is the index of m relative to the iteration
+        and reversing the slice means that the character index sliced q is
+        q = (N-1)+(N-1-j)=2N-2-j
+        if q>len(S) that means we're still not there yet
+        repeat the calculation where q is the new position to be found
+        until q is within the seed
+        this will eventually lead to the seed because the slice must exist at any iteration
+        therefore the reference points to an already appended slice, moving backwards until reachign the seed
     """
 
     def character_at(self,n, seed)-> str:
         if n < 1:
-            raise ValueError("Position must be positive.")
+            raise ValueError("position must be positive")
 
         m = n - 1  # zero-based position in the appended output
 
         while True:
             # find step containing m
             N = (math.isqrt(8 * (m + 1) + 1) - 1) // 2
-            if N * (N + 1) // 2 < m + 1: # choose the smallest N for which N(N+1)/2 > m
-                N += 1
+            if N * (N + 1) // 2 < m + 1: # choose the smallest N for which T(N) > m
+                N += 1 # this shouldnt loop for long unless n is galactic (10e50+)
 
-            j = m - N * (N - 1) // 2
-            s_n = 2 * N - 2 - j
+            j = m - N * (N - 1) // 2 # find the small index !
+            s_n = 2 * N - 2 - j # the actual  index
 
             if s_n < len(seed): # q is inside the seed, we're done
                 return seed[s_n]
