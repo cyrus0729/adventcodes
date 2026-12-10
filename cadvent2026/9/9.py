@@ -56,12 +56,12 @@ class solver:
         i shouldve just gave up and accepted my loss
     """
     def solve(self, part):
-        loop = {p: set() for p in self.grid} # a budget disjoint set that stores every single individual island of nodes?
+        loop = {p: set() for p in self.grid}
+        # a budget disjoint set that stores every confirmed neighbor of nodes?
         def add_edge(p, q):  # connects 2 nodes together
             dsu.merge(p, q)
-            loop[p].add(q) # add q to p's loop
-            loop[q].add(p) # add p to q's loop
-            # eventually most loops will just be shared with eachother, so it doesnt really matter the order
+            loop[p].add(q) # add q to p's edges
+            loop[q].add(p) # add p to q's edges
 
         grid = self.grid
         adjacencies = {(r, c): set((r+dr, c+dc) for dr, dc in self.dp if (r+dr, c+dc) in grid) for (r, c) in grid}
@@ -70,36 +70,38 @@ class solver:
         for (row, col), char in grid.items():
             for delta_row, delta_col in self.decode[char]:
                 add_edge((row, col), (row + delta_row, col + delta_col))
-                # connect all nodes with edges that are given, i think its a wildcard aka 4 node connection for .s ?
+                # connect all nodes with edges that are given, i think its aka no node connection for .s ?
 
         progress, new_progress = -1, 0 # -1 doesnt really matter, its just to kickstart the loop
 
-        while new_progress > progress: # essentially a refined version of day 8's 'changed' boolean
+        while new_progress > progress: # essentially a refined version of day 8's 'changed' boolean?
             progress = new_progress # well that was fun
             for cell in grid:
                 print(cell)
-                # I STILL DONT FUCKING GET WHAT LOOP DOES ACTUALLY!!
 
-                # if both edges are known, discard the others
+                # if both edges are confirmed, discard the others
                 if len(loop[cell]) == 2:
-                    for neighbor in adjacencies[cell] - loop[cell]: # ALL CELLS THAT ARE ADJACENT AND NOT IN THE LOOP OF THE CELL
+                    for neighbor in adjacencies[cell] - loop[cell]: # ALL CELLS THAT ARE ADJACENT AND NOT CONNECTED
                         adjacencies[neighbor].discard(cell) # connected, remove the potential edge
                     adjacencies[cell] = loop[cell]
 
-                # if only two potential edges left, both must be used
+                # if only two potential edges left, both must be confirmed
                 if len(adjacencies[cell]) == 2:
                     loop[cell] = adjacencies[cell]
+                    #confirm all adjacencies as edges
                     for loop_cell in loop[cell]:
                         add_edge(cell, loop_cell)
 
                 # (part 2) don't close the loop early
-                new_connection = set(adjacencies[cell])  # new graph points?, all im seeing is all adjacent points of p
-                for neighbor in adjacencies[cell] - loop[cell]:  # same as above, ALL CELLS THAT ARE ADJACENT AND NOT IN THE LOOP OF THE CELL
+                new_connection = set(adjacencies[cell]) # all adjacencies, idk why it is a set but ig
+                for neighbor in adjacencies[cell] - loop[cell]:  # same as above, ALL CELLS THAT ARE ADJACENT AND NOT CONNECTED
                     if part == 2 and dsu[cell] == dsu[neighbor] and len(dsu.subsets()) > 1:
-                        # both points are in the same "cycle" yet there exists more than 1 "cycle",
+                        # both points are in the same "cycle" yet there exists more than 1 "cycle" on the board
+                        # this means we will immediately finish a loop early if we connect these
+                        # invalidating the solution
                         new_connection.discard(neighbor)
                         adjacencies[neighbor].discard(cell)
-                adjacencies[cell] = new_connection
+                adjacencies[cell] = new_connection # update possible connections
             new_progress = sum(len(loop[n]) for n in loop) # how close are we to making a unified loop?
             print(new_progress,end='\r')
 
