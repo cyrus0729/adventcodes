@@ -3,7 +3,7 @@ from collections import deque
 import heapq
 import math
 
-txt = open("./E10.txt").read().split("\n")
+txt = open("./I10.txt").read().split("\n")
 
 PD4 = [(0, 1), (1, 0), (-1, 0), (0, -1)]
 
