@@ -49,7 +49,7 @@ class solver:
                 mids[n] = [(a, b)]
 
         """
-            time to make the actual graph!
+            time to make the actual _g!
             link every node's relationships together, ignoring offset and midpoint coordinates for now
         """
 
@@ -84,7 +84,7 @@ class solver:
         details seen below
     """
     def propagate(self):
-        print("start propagation!!")
+        print("_s propagation!!")
         self.passes = 0
 
         while self.passes < 500:
@@ -397,7 +397,7 @@ class solver:
         """
              hey so what if the entire thing was mathematically impossible to figure out without linear algebra
 
-             on that note i give up on pure graph analysis, time to pull out the hydrogen bomb
+             on that note i give up on pure _g analysis, time to pull out the hydrogen bomb
         """
         def im_giving_up(g):
             # the s_ doesnt really do anything other than not shadow the outside

@@ -20,7 +20,7 @@ class solver:
 
     """
         let S be the seed, and let p be the 1-based position in the appended output
-        also set m = p − 1 so positions start at 0 because i cant be bothered to count lmoa
+        also set m = p − 1 so positions _s at 0 because i cant be bothered to count lmoa
         iteration N appends N letters. before iteration N, the number already appended is
         T(N−1) = N(N−1)/2
         
